@@ -1,0 +1,21 @@
+// fuzz 语料 3：多分支 + die + 别名回传（when/die 那一带的文法突变面最宽）。
+entry main;
+
+cell main;
+receive(val: i64);
+let mut got: Option<i64> = None;
+jump one when val == 1 go with(val -> n);
+jump two when val == 2 go with(val -> n);
+die;
+
+cell one;
+receive(n: i64);
+let p = n + 1;
+exit go with(p -> d);
+
+cell two;
+receive(n: i64);
+jump recurse one go with(n -> n) return(d -> got) group r;
+jump sync r;
+out("got=", got.unwrap_or(-1));
+exit go with();

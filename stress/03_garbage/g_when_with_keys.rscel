@@ -1,0 +1,18 @@
+// 03 类｜带键出口 × 带 when 的 plain jump：§3.1 的 E048。
+// 命中那一支就转移走了，本实例再也走不到自己的 exit，于是出口声明的 `d` 没有值可构造。
+// 改前是 check 放行 + rustc `E0063: missing field`（build 退 2），所以这一格必须由契约期拦。
+entry main;
+
+cell main;
+receive();
+jump calc go with(0i64 -> n);
+
+cell calc;
+receive(n: i64);
+jump zero when n == 0 go with(0i64 -> z);
+let r = n * 2;
+exit go with(r -> d);
+
+cell zero;
+receive(z: i64);
+exit go with(z -> d);

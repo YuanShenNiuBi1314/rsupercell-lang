@@ -1,0 +1,14 @@
+// fuzz 语料 2：多包 receive + over + 限流（槽位语法是这门语言最容易写坏的地方）。
+entry main;
+
+cell main;
+receive(g1.W1.d, g1.W2.d) as (a, b);
+let items = [1, 2];
+jump and worker over items concurrent_limit = 2 group g1;
+jump sync g1;
+out("total=", a + b);
+exit go with();
+
+cell worker;
+receive(x: i64);
+exit go with(x * 2 -> d);

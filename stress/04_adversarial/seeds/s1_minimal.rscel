@@ -1,0 +1,8 @@
+// fuzz 语料 1：最小合法程序（突变它就是在测"坏了之后必须点名"）。
+entry main;
+
+cell main;
+receive(v: i64);
+let w = v * 2;
+out(w);
+exit go with(w -> w);

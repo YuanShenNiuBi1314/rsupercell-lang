@@ -1,0 +1,21 @@
+// 02 类｜concurrent_limit = 0：按 §7.1 这不是错误，0 夹到 1（生成物形状 min(n.max(1), items)）。
+// 验收：check 放行 + 峰值在飞实例数 ≤ 1。
+entry main;
+
+cell main;
+receive();
+let items: Vec<i64> = (1..=20i64).collect();
+let total = items.len();
+jump and w over items concurrent_limit = 0 group g1;
+jump sync g1;
+println!("done={}", total);
+exit go with();
+
+cell w;
+receive(x: i64);
+jump stage1 go with(x -> v);
+
+cell stage1;
+receive(v: i64);
+let y = v * 2 + 1;
+exit go with(y -> d);

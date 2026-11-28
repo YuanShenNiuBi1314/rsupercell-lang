@@ -1,0 +1,30 @@
+// 基准场景 1c（探针场景，不是门禁场景）：与 bench/loop_sum_opaque.rscel **同一条循环、
+// 同一个 checksum、同样一个 plain 调用点**，唯一的区别是热 Cell `sum` 的**尾语句形状**
+// —— 顶层 `exit go with();` 换成无块头块 `{ exit go with(); }`。
+//
+// 为什么要这一格（docs/05 P1-38 ③，2026-10-19）：展开闸门 `expansion_shape_ok` 要求
+// `cell.body.last()` 是 `Stmt::Exit`，而 §3.5.2 的无块头块以出口收尾时**整块同样终结本实例**
+// （`docs/02` P1-19 已裁完、`rscel-check/src/converge.rs::tail_exit()` 与生成器自己的
+// `block_is_unconditional_exit` 都认它）。于是那一形不参与热 Cell 真实体展开，付的是
+// `fn cell_sum(..)` 那一笔钱（docs/06 实验七实测 2.006x）。本格量的就是「资格」这半条
+// 到底收多少费 —— 与 `GEN_two` 那格是同一个物理量，但动的因素不同（那格动调用点个数，
+// 本格动尾语句形状），两格合起来才把闸门的两条判据分别钉住。
+//
+// 测量：bash scripts/bench/ab.sh（GEN_real / GEN_blocktail 两格，数值探针台，中位数口径）
+// 对照口径见 docs/05「测量纪律」：只比同形状的两个程序，比值必须带复现带。
+entry main;
+
+cell main;
+receive();
+jump sum go with(std::hint::black_box(0i64) -> acc, std::hint::black_box(1i64) -> k);
+
+cell sum;
+receive(acc: i64, k: i64) as (a, i);
+let t0 = std::time::Instant::now();
+let limit = std::hint::black_box(1000000000i64);
+let next_acc = a + i;
+let next_i = i + 1;
+jump loop sum when next_i <= limit go with(next_acc, next_i);
+println!("checksum={}", a);
+println!("elapsed_ns={}", t0.elapsed().as_nanos());
+{ exit go with(); }

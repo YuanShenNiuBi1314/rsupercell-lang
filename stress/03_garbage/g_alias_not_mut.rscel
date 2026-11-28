@@ -1,0 +1,16 @@
+// 03 类｜return 别名没按 §3.3 声明成 `let mut 别名: Option<T>`：E036。
+// 子实例可能 die，所以别名只能是 Option；生成的是赋值，所以必须 mut。
+entry main;
+
+cell main;
+receive();
+let sub: i64 = 0;
+jump recurse f go with(3i64 -> n) return(product -> sub) group r1;
+jump sync r1;
+out("sub=", sub);
+exit go with();
+
+cell f;
+receive(n: i64);
+let p = n * 2;
+exit go with(p -> product);

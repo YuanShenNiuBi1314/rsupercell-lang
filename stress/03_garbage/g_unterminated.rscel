@@ -1,0 +1,8 @@
+// 03 类｜receive 括号不闭合：前端要能在丢 token 的情况下恢复到行首并报位置。
+// 验收：退非 0 + 点名式诊断（不是 RSC-E900 兜底）。
+entry main;
+
+cell main;
+receive(n: i64;
+out(n);
+exit go with();

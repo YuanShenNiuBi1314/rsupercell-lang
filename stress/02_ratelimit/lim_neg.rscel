@@ -1,0 +1,21 @@
+// 02 类｜负数上限：§7.1 的 E039 那一格（字面量无法转 usize，含负数）。
+// 验收：check 退非 0 且点名 RSC-E039 —— 不许静默夹到 1，也不许交给 rustc 报 E0308。
+entry main;
+
+cell main;
+receive();
+let items: Vec<i64> = (1..=20i64).collect();
+let total = items.len();
+jump and w over items concurrent_limit = -1 group g1;
+jump sync g1;
+println!("done={}", total);
+exit go with();
+
+cell w;
+receive(x: i64);
+jump stage1 go with(x -> v);
+
+cell stage1;
+receive(v: i64);
+let y = v * 2 + 1;
+exit go with(y -> d);

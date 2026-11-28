@@ -1,0 +1,22 @@
+// 03 类｜`jump and … over …` 给多个目标：§6.4 / §7.1 的 E051。
+// 改前 check OK + build 成功，但 over 集合被整个丢弃，父侧 `g1.W2.d` 读的是不存在那一格的
+// **默认值**（实测 `x1= 17  x2= 0`）—— 交假数据比报错更坏，所以契约期整条拦下。
+entry main;
+
+cell main;
+receive();
+let items: Vec<i64> = (1..=3i64).collect();
+jump and w1, w2 go with(7i64 -> x) over items group g1;
+jump sync g1;
+println!("ok");
+exit go with();
+
+cell w1;
+receive(x: i64);
+let a = x + 10;
+exit go with(a -> d);
+
+cell w2;
+receive(x: i64);
+let b = x + 20;
+exit go with(b -> d);

@@ -1,0 +1,15 @@
+// 03 类｜非法槽位：`g.W0` 不存在（§6.4 槽位从 1 起）。
+// 验收：退非 0 + 点名这个槽位；不许解析成"某个默认值"（那正是 E051 拦掉的同族事故）。
+entry main;
+
+cell main;
+receive(g.W0.d) as (a);
+let items: Vec<i64> = (1..=3i64).collect();
+jump and w over items concurrent_limit = 2 group g;
+jump sync g;
+out("a=", a);
+exit go with();
+
+cell w;
+receive(x: i64);
+exit go with(x -> d);

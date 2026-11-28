@@ -1,0 +1,11 @@
+// 03 类｜未收敛的出口：leaf 既没有 jump 也没有 exit，body 落到 } 之外没有返回包。
+// 验收：退非 0 且点名是哪个 Cell 的哪个键没来源。
+entry main;
+
+cell main;
+receive();
+jump leaf go with(1i64 -> x);
+
+cell leaf;
+receive(x: i64);
+let y = x + 1;

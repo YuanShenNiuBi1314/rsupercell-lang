@@ -1,0 +1,23 @@
+// 02 类｜非字面量上限：§7.1 文法里 `concurrent_limit = <表达式>`，所以这里给一个 let 绑定。
+// 验收：check 放行，且**运行期**峰值在飞 ≤ 表达式算出的值（3）——
+// 这一条钉住"上限是恒上限"而不是"只在字面量时生效"。
+entry main;
+
+cell main;
+receive();
+let items: Vec<i64> = (1..=60i64).collect();
+let total = items.len();
+let lim: i64 = 3;
+jump and w over items concurrent_limit = lim group g1;
+jump sync g1;
+println!("done={}", total);
+exit go with();
+
+cell w;
+receive(x: i64);
+jump stage1 go with(x -> v);
+
+cell stage1;
+receive(v: i64);
+let y = v * 2 + 1;
+exit go with(y -> d);

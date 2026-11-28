@@ -1,0 +1,20 @@
+// 02 类｜多目标 + 限流 + 目标之间可传递跳转：§7.1 的 E050 那一格。
+// a 能跳到 b，两个子组不是彼此独立的 ⇒ 限流池会"等自己等出死锁"，所以契约期就拦。
+// 验收：check 退非 0 且点名 RSC-E050（不带 return/group 读取，纯粹只看依赖这一格）。
+entry main;
+
+cell main;
+receive();
+jump and a, b go with(1i64 -> x) concurrent_limit = 2 group g1;
+jump sync g1;
+println!("ok");
+exit go with();
+
+cell a;
+receive(x: i64);
+jump b go with(x -> x);
+
+cell b;
+receive(x: i64);
+let y = x + 1;
+exit go with(y -> d);

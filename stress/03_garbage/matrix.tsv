@@ -1,0 +1,11 @@
+# 03 类｜点名式拒绝矩阵：file <TAB> 要的退出码 <TAB> 要点名的码 <TAB> 这一格测的是哪个族
+# 期望值取自语言规范/语法手册写死的规则（E 码那一族），不是"编译器现在正好这么报"——
+# 报不出来就是缺陷，按 docs/05 压测批第 2 步第 3 项登记，不许把这一列改成现状。
+g_empty.rscel	1	E020	空文件：既没有 entry 也没有 cell main
+g_unterminated.rscel	1	E030	receive 括号不闭合，丢 token 后必须恢复到行首并报位置
+g_seg_order.rscel	1	E033	jump 段序写反（group 写在 over 前面）
+g_slot_zero.rscel	1	E044	非法槽位 g.W0（§6.4 槽位从 1 起）
+g_when_with_keys.rscel	1	E048	带 when 的 plain jump × 本 Cell 的带键出口
+g_and_multi_over.rscel	1	E051	jump and … over … 给多个目标（改前交的是默认值）
+g_alias_not_mut.rscel	1	E036	return 别名没声明成 let mut Option
+g_no_exit.rscel	1	E010	未收敛的出口：body 落到末尾没有返回包

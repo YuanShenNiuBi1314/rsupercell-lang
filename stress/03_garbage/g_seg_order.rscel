@@ -1,0 +1,16 @@
+// 03 类｜jump 段序写反：固定段序是 目标 → when → go with → return → over → concurrent_limit → group，
+// 这里把 group 写在 over 前面（§3 那句"写错顺序就是语法错误"）。
+// 验收：退非 0 + 点名是哪一段错位。
+entry main;
+
+cell main;
+receive();
+let items: Vec<i64> = (1..=8i64).collect();
+jump and w group g1 over items concurrent_limit = 2;
+jump sync g1;
+println!("done");
+exit go with();
+
+cell w;
+receive(x: i64);
+exit go with(x -> d);
